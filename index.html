@@ -26,6 +26,30 @@
           : mode;
       document.documentElement.dataset.mode = mode;
       document.documentElement.dataset.theme = resolved;
+      // Visitor's custom colors ("custom-theme"), applied pre-paint:
+      try {
+        var custom = JSON.parse(localStorage.getItem("custom-theme") || "null");
+        var hex = /^#[0-9a-f]{6}$/i;
+        if (
+          custom &&
+          hex.test(custom.bg1 || "") &&
+          hex.test(custom.bg2 || "") &&
+          hex.test(custom.accent1 || "") &&
+          hex.test(custom.accent2 || "") &&
+          hex.test(custom.text || "")
+        ) {
+          var s = document.documentElement.style;
+          var angle = Math.round(Number(custom.angle) || 135);
+          s.setProperty("--bg", custom.bg1);
+          s.setProperty("--bg-gradient", "linear-gradient(" + angle + "deg, " + custom.bg1 + ", " + custom.bg2 + ")");
+          s.setProperty("--accent", custom.accent1);
+          s.setProperty("--accent-2", custom.accent2);
+          s.setProperty("--accent-gradient", "linear-gradient(90deg, " + custom.accent1 + ", " + custom.accent2 + ")");
+          s.setProperty("--accent-soft", custom.accent1 + "24");
+          s.setProperty("--text", custom.text);
+          document.documentElement.dataset.custom = "1";
+        }
+      } catch (e) {}
     })();
   </script>
   <link rel="stylesheet" href="style.css" />
@@ -36,16 +60,96 @@
     <div class="container header-inner">
       <a class="brand" href="#top">Agent 67</a>
 
-      <button
-        class="theme-toggle"
-        id="themeToggle"
-        type="button"
-        aria-label="Switch between OLED dark, light and system theme"
-        title="Theme: OLED dark (click to change)"
-      >
-        <span id="themeIcon" aria-hidden="true">🌙</span>
-        <span id="themeLabel">OLED</span>
-      </button>
+      <div class="header-actions">
+        <button
+          class="theme-toggle"
+          id="themeToggle"
+          type="button"
+          aria-label="Switch between OLED dark, light and system theme"
+          title="Theme: OLED dark (click to change)"
+        >
+          <span id="themeIcon" aria-hidden="true">🌙</span>
+          <span id="themeLabel">OLED</span>
+        </button>
+
+        <button
+          class="theme-toggle palette-btn"
+          id="paletteToggle"
+          type="button"
+          aria-label="Customize colors"
+          aria-expanded="false"
+          aria-controls="colorPanel"
+          title="Customize colors"
+        >
+          <span aria-hidden="true">🎨</span>
+          <span>Colors</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- ===== Color customizer panel (each visitor's own choices) ===== -->
+    <div class="container color-panel-wrap">
+      <section class="color-panel" id="colorPanel" hidden aria-label="Customize colors">
+        <p class="panel-title">🎨 Customize colors</p>
+        <p class="panel-note">
+          Mix any gradient you like. Your colors save in this browser only —
+          everyone else sees their own. Tip: set both ends of a gradient to
+          the same color for a solid color.
+        </p>
+
+        <div class="control-group">
+          <p class="control-title">Presets</p>
+          <div class="preset-row" id="presetRow"></div>
+        </div>
+
+        <div class="control-group">
+          <p class="control-title">Background gradient</p>
+          <div class="control-row">
+            <label class="color-field">
+              From
+              <input type="color" id="bg1" value="#000000" />
+            </label>
+            <label class="color-field">
+              To
+              <input type="color" id="bg2" value="#000000" />
+            </label>
+          </div>
+          <label class="angle-field">
+            Angle
+            <input type="range" id="bgAngle" min="0" max="360" step="1" value="135" />
+            <output id="bgAngleOut" for="bgAngle">135°</output>
+          </label>
+        </div>
+
+        <div class="control-group">
+          <p class="control-title">Accent gradient</p>
+          <div class="control-row">
+            <label class="color-field">
+              From
+              <input type="color" id="accent1" value="#8b5cf6" />
+            </label>
+            <label class="color-field">
+              To
+              <input type="color" id="accent2" value="#8b5cf6" />
+            </label>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <p class="control-title">Text</p>
+          <div class="control-row">
+            <label class="color-field">
+              Color
+              <input type="color" id="textColor" value="#f4f4f5" />
+            </label>
+          </div>
+        </div>
+
+        <div class="panel-actions">
+          <button class="btn" id="randomTheme" type="button">🎲 Random</button>
+          <button class="btn ghost" id="resetTheme" type="button">Reset</button>
+        </div>
+      </section>
     </div>
   </header>
 
