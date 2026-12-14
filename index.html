@@ -3,12 +3,31 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="color-scheme" content="dark" />
+  <meta name="color-scheme" content="dark light" />
   <meta name="theme-color" content="#000000" />
   <title>Agent 67</title>
   <meta name="description" content="Personal website." />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%23000'/><circle cx='50' cy='50' r='22' fill='%238b5cf6'/></svg>" />
-  <script>document.documentElement.classList.add("js");</script>
+  <!-- Theme init (before paint, no flash): first visit = OLED dark.
+       The visitor's pick is remembered in localStorage ("theme-mode"). -->
+  <script>
+    (function () {
+      document.documentElement.classList.add("js");
+      var mode = "dark";
+      try {
+        var saved = localStorage.getItem("theme-mode");
+        if (["dark", "light", "system"].indexOf(saved) !== -1) mode = saved;
+      } catch (e) {}
+      var resolved =
+        mode === "system"
+          ? window.matchMedia("(prefers-color-scheme: dark)").matches
+            ? "dark"
+            : "light"
+          : mode;
+      document.documentElement.dataset.mode = mode;
+      document.documentElement.dataset.theme = resolved;
+    })();
+  </script>
   <link rel="stylesheet" href="style.css" />
   <script src="script.js" defer></script>
 </head>
@@ -16,6 +35,17 @@
   <header class="site-header">
     <div class="container header-inner">
       <a class="brand" href="#top">Agent 67</a>
+
+      <button
+        class="theme-toggle"
+        id="themeToggle"
+        type="button"
+        aria-label="Switch between OLED dark, light and system theme"
+        title="Theme: OLED dark (click to change)"
+      >
+        <span id="themeIcon" aria-hidden="true">🌙</span>
+        <span id="themeLabel">OLED</span>
+      </button>
     </div>
   </header>
 
